@@ -1,0 +1,114 @@
+<h1>New</h1
+
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הטיפ היומי</title>
+<style>
+  :root{
+    --bg:#f6f1e7; --ink:#1f2a2e; --muted:#5d6a6e; --accent:#d9572b; --card:#fffdf8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Arial Hebrew",Arial,sans-serif; padding:24px;
+    background-image:radial-gradient(circle at 85% 15%, #f3d9b8 0, transparent 40%),
+                     radial-gradient(circle at 10% 90%, #e6e0d0 0, transparent 45%);
+  }
+  .eyebrow{letter-spacing:.2em;font-size:.85rem;color:var(--accent);font-weight:700;margin-bottom:10px}
+  h1{font-size:clamp(2.4rem,7vw,4.2rem);line-height:1.05;margin-bottom:8px}
+  .date{color:var(--muted);margin-bottom:36px;font-size:1.05rem}
+  .card{
+    background:var(--card); max-width:640px; width:100%; border-radius:18px; padding:40px 36px;
+    box-shadow:0 18px 40px -20px rgba(31,42,46,.35); border-right:6px solid var(--accent);
+    position:relative; text-align:right;
+  }
+  .card::before{
+    content:"”"; position:absolute; top:-18px; left:24px; font-size:7rem; line-height:1;
+    color:var(--accent); opacity:.18; font-family:Georgia,serif;
+  }
+  .tip-title{font-size:1.5rem;font-weight:700;margin-bottom:12px}
+  .tip-text{font-size:1.15rem;line-height:1.75;color:#2f3b3f}
+  header{text-align:center}
+  .about-btn{
+    margin-top:40px; background:var(--ink); color:#fff; border:none; border-radius:999px;
+    padding:14px 40px; font-size:1.1rem; cursor:pointer; font-family:inherit;
+    transition:transform .15s, background .15s;
+  }
+  .about-btn:hover{background:var(--accent);transform:translateY(-2px)}
+  .about-btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(31,42,46,.55); display:none;
+    align-items:center; justify-content:center; padding:24px;
+  }
+  .overlay.open{display:flex}
+  .modal{
+    background:var(--card); border-radius:18px; padding:36px 40px; max-width:420px; width:100%;
+    text-align:center; animation:pop .2s ease-out;
+  }
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal small{color:var(--muted);display:block;margin-bottom:8px;letter-spacing:.1em}
+  .modal .name{font-size:2rem;font-weight:700;color:var(--accent)}
+  .modal p{margin-top:14px;color:var(--muted);font-size:.95rem}
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="eyebrow">כל יום · טיפ אחד</div>
+    <h1>הטיפ היומי</h1>
+    <div class="date" id="date"></div>
+  </header>
+
+  <main class="card" aria-live="polite">
+    <div class="tip-title" id="tipTitle"></div>
+    <div class="tip-text" id="tipText"></div>
+  </main>
+
+  <button class="about-btn" id="aboutBtn" aria-haspopup="dialog">אודות</button>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="builderName">
+    <div class="modal">
+      <small>האתר נבנה על ידי</small>
+      <!-- שנו כאן את שם בונה האתר -->
+      <div class="name" id="builderName">צביקה למל</div>
+      <p>לחצו בכל מקום כדי לסגור</p>
+    </div>
+  </div>
+
+<script>
+  const tips = [
+    ["שתו כוס מים על הבוקר", "לפני הקפה הראשון – כוס מים. הגוף מתעורר מיובש אחרי לילה שלם, וזה הצעד הקטן ביותר להרגיש טוב יותר."],
+    ["כלל שתי הדקות", "אם משימה לוקחת פחות משתי דקות – עשו אותה עכשיו. ככה רשימת המטלות לא מתנפחת מדברים קטנים."],
+    ["סגרו את היום מראש", "בסוף יום העבודה כתבו שלוש משימות למחר. תתחילו את הבוקר עם כיוון ברור במקום לחשוב מאיפה להתחיל."],
+    ["הפסקת עיניים 20-20-20", "כל 20 דקות מול מסך, הסתכלו 20 שניות על משהו במרחק של כ-6 מטרים. העיניים יודו לכם."],
+    ["גבו את מה שחשוב", "קובץ שקיים רק במקום אחד – בעצם לא קיים. שמרו עותק נוסף של קבצים חשובים בענן או בדיסק חיצוני."],
+    ["צאו להליכה קצרה", "עשר דקות הליכה אחרי ארוחה משפרות ריכוז ומצב רוח. אפשר גם לעשות שיחת טלפון תוך כדי."],
+    ["אמרו תודה", "שלחו היום הודעת תודה קצרה למישהו שעזר לכם. זה לוקח דקה ונשאר איתו הרבה יותר."],
+    ["השתיקו התראות", "כבו התראות מאפליקציות שלא באמת דחופות. כל הפרעה עולה בממוצע כמה דקות של חזרה לריכוז."],
+    ["קראו 10 עמודים", "עשרה עמודים ביום הם כמעט 15 ספרים בשנה. קטן מספיק כדי להתחיל, גדול מספיק כדי להצטבר."],
+    ["סדרו פינה אחת", "לא את כל הבית – רק מגירה או שולחן אחד. סדר קטן נותן תחושת שליטה גדולה."],
+    ["נשמו 4-7-8", "שאיפה ל-4 שניות, החזקה ל-7, נשיפה ל-8. ארבעה מחזורים כאלה מרגיעים את מערכת העצבים במהירות."],
+    ["למדו קיצור מקשים חדש", "קיצור אחד בשבוע חוסך שעות לאורך שנה. התחילו עם Ctrl+Shift+T – פתיחה מחדש של לשונית שנסגרה."]
+  ];
+
+  const now = new Date();
+  const dayIndex = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
+  const [title, text] = tips[dayIndex % tips.length];
+  document.getElementById("tipTitle").textContent = title;
+  document.getElementById("tipText").textContent = text;
+  document.getElementById("date").textContent =
+    now.toLocaleDateString("he-IL", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+
+  const overlay = document.getElementById("overlay");
+  document.getElementById("aboutBtn").addEventListener("click", () => overlay.classList.add("open"));
+  overlay.addEventListener("click", () => overlay.classList.remove("open"));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") overlay.classList.remove("open"); });
+</script>
+</body>
+</html>
